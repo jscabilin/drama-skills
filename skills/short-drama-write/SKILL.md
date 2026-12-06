@@ -49,6 +49,7 @@ license: MIT
   - [精确倒计时](references/script-craft.md#62-倒计时先算动作不要只写数字)与[限定次数或轮次](references/script-craft.md#63-限定次数与轮次按演完结果算数)
   - [实用声音叙事与留白](references/script-craft.md#65-实用声音叙事与留白)与[低成本视听替代与备选拍法](references/script-craft.md#82-低成本视听替代与备选拍法)
 - 借对白带出往事、拉开人物口吻与潜台词，或写[外语台词](references/dialogue-craft.md#62-外语台词英语先亮结论日韩语切忌套用英语语序)：[对白写法](references/dialogue-craft.md)
+- Dialogue in Tagalog or Taglish: [Tagalog and Taglish dialogue](references/dialogue-craft.md#63-tagalog-and-taglish-dialogue)
 - 使用 `[VO]`、把小说心理描写外化成动作或拍实人物痛点：[能演的不说](references/script-craft.md#44-能演的不说vo内心独白与痛点)
 - `short-drama.json` 中 `creator_authority.rhythm_profile` 状态为 `accepted`：[项目节奏设定](references/script-craft.md#64-项目节奏设定)
 

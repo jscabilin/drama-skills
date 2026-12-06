@@ -115,7 +115,7 @@
 静态漫、解说漫或投流素材可先用 `short-drama-breakdown` 技能实测同赛道对标剧再定起点；解说漫可放宽 `vo_share_max`，温情生活流可适当放宽触点间隔与单镜秒数。配套核对两项：
 
 - **视频模型最短秒数**：当 `target_avg_shot_seconds` 短于目标模型单条最短输出时长（如均镜 2.5s 而模型最短 4s）时，在简报写明走**多镜合生**还是调高平均镜长请创作者拍板。
-- **语速与动作估时（`format.pacing`）**：随节奏标准给出可手改起点——如中文快节奏约 `4.1` 字/秒、英文按词约 `3` 词/秒与常规动作段落耗时，跑出样片后再微调。
+- **语速与动作估时（`format.pacing`）**：随节奏标准给出可手改起点——如中文快节奏约 `4.1` 字/秒、英文按词约 `3` 词/秒与常规动作段落耗时，跑出样片后再微调。Tagalog and Taglish are also counted by word: start at about `2.3` words per second (an unmeasured estimate; Tagalog words are longer than English ones) and calibrate as in [platform-facebook.md](platform-facebook.md#3-language-plan-for-tagalog-and-taglish).
 - **`end_on_peak: true` 切黑做法**：挑既给本集交锋砸出结果、又当场捅出下集新篓子的那一拍干脆切黑（若情绪爆点与新危机分属两件事，让它们同秒撞车），`handoff_state` 如实记下定格现场。
 
 ## 7. 合成示例（共享厨房单集大纲与因果诊断）

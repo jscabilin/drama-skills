@@ -29,6 +29,7 @@
 - **配音测量与交叠**：按峰值下 `40 dB` 测准有声起止，重出素材后须重测（`EDT-17`，素材修改时间晚于剪辑单时 `check` 给出提醒）。
 - **响度容差（`craft_default`）**：成片默认烧录字幕并按声明响度标准化，默认目标容差 `±1 LU`、真峰 `≤ -1.5 dBTP`（可在 `交付响度` 括号内自定义），如实汇报实测综合响度与真峰。经一次外部限幅或混音仍超差时停止反复重渲并报创作者拍板接受或返修。
 - **字幕与双渲染路线（`EDT-05`）**：剪辑单逐字照抄《剧本.md》；渲染时去句末句逗（留 `？！`）、中文句中标点转全角空格并超 12 字按停顿拆单行，英文等拉丁语台词按词边界换行（约 40 字符/行，不从词中腰斩）。字幕一律白字深色描边，不按说话人或重点词换色；字高 `4.3%` 画高、描边 `0.42%`，竖屏基线距底约 `24%`、横屏（`width > height`）距底约 `9%`：默认 `ffmpeg`（需带 `libass` 思源黑体粗体）；含 `画面文字` 或传 `--subtitles remotion` 时启用 [Remotion 图文叠加层](../assets/remotion/README.md)（思源黑体 Heavy 入场弹出与重点词放大），也可通过 `--overlay-renderer <cmd>` 接入外置透明叠层渲染器。
+- **Tagalog and Taglish subtitles for Facebook (`craft_default`).** Burn in the spoken words verbatim; never an English translation over Tagalog audio, because Facebook may not monetize reels whose audio and on-screen text differ in language. Keep standard spelling (`ng` and `nang` used correctly, `ñ` in names such as Peña) and leave English loanwords in English spelling. On a 1080-wide vertical frame, Latin lines read best at about 28 to 32 characters, two lines at most, above Facebook's caption and button area. The default CJK font already carries Latin letters and `ñ`.
 
 ## 成片看片与交付验收
 
