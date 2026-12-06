@@ -42,6 +42,7 @@ license: MIT
 - 核心看点、主线矛盾引擎与人物弧光推演（含系统/规则类的机制循环）：读 [故事核与人物开发](references/story-and-character-craft.md)。
 - 题材落位：从 [genre-cards.md](references/genre-cards.md) 按需查取 **1 张**主赛道题材卡找准阻力与细节（内部参考，不写入交付文档）。
 - 跨题材开场钩子对比，或带有重生预知、系统外挂等高概念奇招：读 [genre-and-hook-playbook.md](references/genre-and-hook-playbook.md)（首集 3 秒强冲突拍脸仅作常规爽剧默认做法，悬疑、温情生活流、年代情感等题材可采用环境异象、点睛独白或日常切口开场）。
+- Series posted to a Facebook Page, or written in Tagalog or Taglish: read [platform-facebook.md](references/platform-facebook.md) for Meta's monetization facts, episode length and hook shape, the one-language rule and the Tagalog speech-rate starting point.
 
 ### 2. 搭好核心矛盾与人物关系网（中长篇适用）
 
@@ -80,4 +81,5 @@ license: MIT
 - **跨题材推进对比、多元开场留钩语法与高概念奇招（重生/系统限制底表）**：[genre-and-hook-playbook.md](references/genre-and-hook-playbook.md)
 - **题材目录与 15 张赛道参考卡（每次按需读一张）**：[genre-cards.md](references/genre-cards.md)
 - **导演阐述写法、对标作品门道提炼与分集字数参考区间**：[director-brief-craft.md](references/director-brief-craft.md)
+- **Facebook Page delivery, Tagalog/Taglish language plan and Filipino genre fit**: [platform-facebook.md](references/platform-facebook.md)
 - **本阶段职责边界、制作形态四要素与 `STY` 规则表**：[stage-contract.md](references/stage-contract.md)

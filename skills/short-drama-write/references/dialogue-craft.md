@@ -91,6 +91,24 @@
 - **日语、韩语等其他外语切忌套用上述英语规则**：日语、韩语均为 SOV（主宾谓）语序，谓语与最终态度天然压在句末，且社会关系极度依赖敬语层级与用“社长/前辈/姐姐”等称谓直接指代第二人称（贸然改用第二人称代词反而失礼生硬）。写日韩语及其他语种台词时，宜顺应该语种自身的语序、敬卑称谓体系与气口节奏。
 - **时长折算**：英语等空格分词语言按词数（`voiced_words`）折算语速，日韩语等按各自字符语速估算，不拿中文字数生套。
 
+### 6.3 Tagalog and Taglish dialogue
+
+**`craft_default`**: write Tagalog-led Taglish straight from the beat (who wants what, who wins), the way a Filipino teleserye would say it. Do not translate a Chinese or English draft line by line; it comes out formal and stiff.
+
+- **How much English.** Keep English to the words Filipinos really say in English: office, boss, meeting, sorry, okay, deadline, brand names, money amounts. Avoid whole English sentences. A conyo, balikbayan or corporate character may code-switch more, as characterization rather than as the cast's default.
+- **Short spoken forms.** Drop textbook `ay` inversion and long polite forms in quarrels.
+
+| Stiff | Spoken | Why |
+|---|---|---|
+| Ikaw ay walang utang na loob! | Wala kang utang na loob! | `Ay` inversion reads like a textbook. |
+| Hindi ko po maintindihan ang inyong sinasabi. | Ano bang sinasabi mo? | Arguments use short lines. |
+| A title in every line ("Ginoong Santos, …") | The name once, then Sir, Boss, or nothing | The same title-repeat habit as 6.2. |
+| Paalam na. | Sige na. Ingat ka. | Everyday leave-taking. |
+
+- **Respect words are moves.** `Po` and `opo` mark rank and respect; dropping them mid-argument is a beat in itself. Use Ate, Kuya, Tita, Lola, Ma'am and Sir where Filipinos would use them instead of first names. A maid calling the heir by first name is a plot event.
+- **One language on screen.** The spoken Taglish is the subtitle text; do not add an English translation line. Facebook may refuse to monetize reels whose audio and text differ in language (see the `short-drama-develop` skill's Facebook guidance).
+- **Timing.** Tagalog is counted by word like English. Long affixed words (`nagmamadali`, `pinagsasabihan`) make each line slower than its word count suggests, so cut words rather than speeding the delivery.
+
 ## 7. 让对白撬动强弱势与亲疏关系
 
 - **气势强弱看底牌不看嗓门**：谁能随时叫停谈话、捏着实锤、敢把事捅到明面或掀桌代价更小，谁就占上风；台词扭转强弱后跟上动作印证（交出物件、改敬称、向第三人求援或让开位置）。

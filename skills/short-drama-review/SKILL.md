@@ -39,6 +39,7 @@ license: MIT
 - 角色/场景/道具设定、连戏锁、跨时代穿帮与生图提示词：[视觉设定与生图提示词核查清单](references/rubric-assets-prompts.md)
 - 剧本落镜完整度、稳机位原则、首尾帧与视频动态提示词：[分镜、首尾帧与视频动态核查清单](references/rubric-visual-motion.md)
 - 生成素材、《剪辑单.md》与整集成片切点接缝核查、六档分流与试拍调优：[成片看片与返工分流指南](references/generated-media.md)
+- Episodes for a Facebook Page (one language on screen, AI label reminder, hook, engagement bait): [Facebook Page delivery checks](references/generated-media.md#五facebook-page-delivery-checks-craft_default)
 - 套路重复诊断（区分连戏吃书）、金句放行与返修引导：[去套路与反模板改法](references/anti-template-repair.md)
 - 本阶段职责边界与阻断级规则总表：[审查阶段职责与规则](references/stage-contract.md)
 

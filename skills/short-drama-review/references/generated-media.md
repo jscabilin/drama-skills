@@ -58,3 +58,12 @@
 - **批量缩略图排错与误杀防线（`craft_default` / `taste_option`，不触发 `REVISE`）**：
   - 审批量首帧图、生成素材或成片切片时，可按镜序拼缩略图并排对照《分镜.md》站位与《视觉设定.md》，排查背景镜像翻反、陈设远近跳变与身高比例失真；尾段跳变优先走「裁切避让」（`minor`），首帧即错或全程穿帮则挂靠所违背的上游不变量定为 `major` / `blocker`（`SHT-09`、`AST-03`、`AST-05`、`CON-01`、`CON-07`）。
   - **放行项**：对白留白、L/J-cut 叠音提醒、自动接镜覆盖、响度一次外修仍超容差后转创作者拍板、服务于叙事意图的相似景别/有意重放/跳切、切点音量跳变「请回听」提示均属 `craft_default`（最高记 `minor` / `note`）；剪切节奏快慢、留拍早切与可选全片颗粒属 `taste_option`（仅记 `note`），绝不判回。
+
+## 五、Facebook Page delivery checks (`craft_default`)
+
+When the creator says the episode will be posted to a Facebook Page, add these to the final-cut review. Each is a `note` or `minor` reminder for the creator, never a `REVISE`, because they are platform delivery advice rather than story or media defects:
+
+- **One language on screen.** The audio, burned-in subtitles, on-screen text and the planned title use the same language. English subtitles over Tagalog audio, or English title cards on a Tagalog episode, risk losing monetization. Spoken Taglish with matching subtitles is fine. Route fixes to `short-drama-edit`.
+- **AI label reminder.** If people, voices or places could pass as real footage, remind the creator to switch on the platform's AI label when posting, and to add the AI-generated Page label when the Page keeps featuring AI characters. Clearly stylized cartoon or anime work does not need it.
+- **Hook and motion.** The first 3 seconds show conflict rather than a logo or title card, and no stretch plays as a still slideshow or a loop. Route weak openings to `short-drama-write` or `short-drama-storyboard`.
+- **No engagement bait.** No "comment 1 for part 2" or "watch till the end" lines in voice-over or on-screen text.
