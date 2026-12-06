@@ -321,6 +321,32 @@ class ScreenTextPlacementTests(unittest.TestCase):
                 self.assertIn("@fontsource/noto-sans-sc", str(raised.exception))
             self.assertFalse((Path(directory) / "叠层.webm").exists())
 
+    def test_render_passes_subtitle_font_and_latin_line_length_to_the_burned_track(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Project(Path(directory), [[
+                "- 字幕 1：0.20-2.80 Hindi mo ako kilala, pero kilala ko ang buong pamilya mo.",
+            ]])
+            cuts = project.parse()
+            with patch.object(edit, "_require", return_value="ffmpeg"), \
+                    patch.object(edit, "_has_ffmpeg_filter", return_value=True), \
+                    patch.object(edit, "_run"), \
+                    patch.object(edit, "_screenplay_text", return_value=""), \
+                    patch.object(edit, "probe_duration", return_value=3.0), \
+                    patch.object(edit, "probe_audio", return_value=(48000, "stereo")), \
+                    patch.object(edit, "probe_stream",
+                                 return_value={"width": 1080, "height": 1920, "fps": 30}):
+                edit.render(project.episode, project.root, cuts,
+                            edit.Delivery(None, None, True, None, None, None),
+                            burn_subtitles=True, renderer="ffmpeg",
+                            subtitle_font="Montserrat ExtraBold", subtitle_line_chars=24)
+                ass = (project.episode / edit.OUTPUT_DIRECTORY / "字幕.ass").read_text(encoding="utf-8")
+
+        style = next(row for row in ass.splitlines() if row.startswith("Style:"))
+        self.assertEqual(style.split(":", 1)[1].split(",")[1], "Montserrat ExtraBold")
+        shown = [row.split(",", 9)[9] for row in ass.splitlines() if row.startswith("Dialogue")]
+        self.assertGreaterEqual(len(shown), 3)
+        self.assertTrue(all(len(text) <= 24 for text in shown), shown)
+
     def test_ffmpeg_subtitles_are_burned_over_the_remotion_screen_text(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Project(Path(directory), [[

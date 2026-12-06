@@ -46,7 +46,7 @@ license: MIT
 
 ```text
 <PYTHON> "<SKILL_DIR>/scripts/edit_tool.py" check <剧集/EP001> --project-root <project> [--partial] [--plan-only]
-<PYTHON> "<SKILL_DIR>/scripts/edit_tool.py" render <剧集/EP001> --project-root <project> [--partial] [--no-subtitles] [--subtitles ffmpeg|remotion] [--screen-text-mode auto|remotion|ffmpeg|off] [--overlay-renderer <cmd>] [--remotion-workspace <outside-project-dir>] [--remotion-concurrency N]
+<PYTHON> "<SKILL_DIR>/scripts/edit_tool.py" render <剧集/EP001> --project-root <project> [--partial] [--no-subtitles] [--subtitles ffmpeg|remotion] [--screen-text-mode auto|remotion|ffmpeg|off] [--overlay-renderer <cmd>] [--remotion-workspace <outside-project-dir>] [--remotion-concurrency N] [--subtitle-font <font name>] [--subtitle-line-chars N]
 <PYTHON> "<SKILL_DIR>/scripts/edit_tool.py" verify <剧集/EP001> --project-root <project>
 ```
 
@@ -60,6 +60,7 @@ license: MIT
   - `remotion`：强制走 Remotion 渲染全部 `画面文字` 叠层。
   - `off`：跳过全部 `画面文字` 叠层，其余裁切、混音与字幕烧录照常执行。
   - `--overlay-renderer <cmd>`（外置叠层协议）：可选覆盖内置 Remotion；写出 `叠层.props.json`（含 `width`/`height`/`fps`/`durationInSeconds`/`cues`/`layers`）并调用 `<cmd> --props <props.json> --output <overlay.webm>` 生成透明叠层视频再由 `ffmpeg` 叠合（也支持命令中显式使用 `{props}` / `{output}` 占位符）。
+  - `--subtitle-font <font name>` / `--subtitle-line-chars N`: optional subtitle font for the ffmpeg subtitle and 字卡 route (default Noto Sans CJK SC; a missing font falls back to a similar one), and the maximum characters per Latin-script subtitle line (default 40, range 12–60, both routes; Chinese lines are unaffected). Useful for Tagalog or English series; see [the subtitle notes](references/editing-guide.md#声音字幕与响度).
 - `verify`（纯测量 + 软提醒，始终退出 0）：实测成片总时长、综合响度与真峰值，列出图文与音轨起止秒数，并在 `提醒`（及 `请逐帧查看` / `请回听`）中汇总响度/真峰偏离、切点亮度跳变、切点音量跳变与疑似坏帧位置，提醒 Agent 与创作者重点抽查，不做粗暴阻断。
 
 **无 Node / Remotion 环境时的降级方案**：
