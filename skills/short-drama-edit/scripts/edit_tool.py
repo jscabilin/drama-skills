@@ -225,6 +225,9 @@ SUBTITLE_END_MARKS = "".join(
 # wrap on word boundaries at 40 characters so words are never chopped mid-word.
 SUBTITLE_MAX_VISIBLE = 12
 SUBTITLE_MAX_LATIN = 40
+# `--subtitle-line-chars` bounds: below 12 a long Tagalog word fills the line on
+# its own; past 60 a line runs off a 1080-wide frame at the house type size.
+SUBTITLE_LINE_CHARS_RANGE = (12, 60)
 # Scripts written without spaces between words; any other letters wrap on spaces.
 # Scripts that separate words with spaces. Only a line written entirely in
 # these wraps on word boundaries; anything else -- CJK, kana, Hangul, Thai, Lao,
@@ -2897,6 +2900,8 @@ def render(
     remotion_workspace: Path = DEFAULT_REMOTION_WORKSPACE,
     remotion_concurrency: int = DEFAULT_REMOTION_CONCURRENCY,
     overlay_renderer: Optional[str] = None,
+    subtitle_font: str = SUBTITLE_FONT,
+    subtitle_line_chars: Optional[int] = None,
 ) -> dict[str, Any]:
     ffmpeg = _require("ffmpeg")
     _require("ffprobe")
@@ -3124,7 +3129,10 @@ def render(
         screen_text_ass_path = None
         overlay_path = None
         cues = (
-            _display_cues(_subtitle_cues(cuts, spans), _screenplay_text(episode))
+            _display_cues(
+                _subtitle_cues(cuts, spans), _screenplay_text(episode),
+                latin_limit=subtitle_line_chars,
+            )
             if burn_subtitles and any(cut.subtitles for cut in cuts)
             else []
         )
@@ -3134,6 +3142,11 @@ def render(
         if cues:
             subtitle_path = output_root / "字幕.srt"
             subtitle_path.write_text(_build_srt(cues), encoding="utf-8")
+        if subtitle_font != SUBTITLE_FONT and renderer == "remotion" and cues:
+            render_notices.append(
+                f"--subtitle-font「{subtitle_font}」只用于 ffmpeg 字幕与字卡；"
+                "Remotion 字幕沿用其自带字体"
+            )
         if screen_text_route == "off" and layers:
             render_notices.append(
                 f"已按 --screen-text-mode off 跳过 {len(layers)} 条画面文字叠层"
@@ -3165,7 +3178,8 @@ def render(
                 )
         if active_layers and screen_text_route == "ffmpeg":
             screen_text_ass = _build_screen_text_ass(
-                active_layers, canvas.get("width") or 1080, canvas.get("height") or 1920
+                active_layers, canvas.get("width") or 1080, canvas.get("height") or 1920,
+                font=subtitle_font,
             )
             screen_text_ass_path = output_root / "画面文字.ass"
             screen_text_ass_path.write_text(screen_text_ass, encoding="utf-8")
@@ -3173,7 +3187,9 @@ def render(
             staged_screen_text.write_text(screen_text_ass, encoding="utf-8")
             filters.append(f"ass=filename={_ffmpeg_filter_path(staged_screen_text)}")
         if cues and renderer != "remotion":
-            ass_text = _build_ass(cues, canvas["width"] or 1080, canvas["height"] or 1920)
+            ass_text = _build_ass(
+                cues, canvas["width"] or 1080, canvas["height"] or 1920, font=subtitle_font
+            )
             styled = styled_path = output_root / "字幕.ass"
             styled.write_text(ass_text, encoding="utf-8")
             staged_ass = Path(scratch) / "subtitles.ass"
@@ -4315,7 +4331,10 @@ def _split_latin_display(text: str, limit: int, held: set[int]) -> list[str]:
 
 
 def _split_display(
-    text: str, limit: Optional[int] = None, keep: Sequence[str] = ()
+    text: str,
+    limit: Optional[int] = None,
+    keep: Sequence[str] = (),
+    latin_limit: Optional[int] = None,
 ) -> list[str]:
     """Break a displayed line into one-line pieces of at most `limit` characters.
 
@@ -4323,7 +4342,8 @@ def _split_display(
     spaces and ？！) before falling back to near-equal cuts. Space-delimited
     Latin/English text defaults to 40 characters and wraps strictly on ASCII
     word boundaries so words are never chopped mid-word. No break falls inside
-    a word in `keep`.
+    a word in `keep`. `latin_limit` changes the Latin default only, for a
+    project whose language reads better on shorter lines; `limit` overrides both.
     """
 
     held = {
@@ -4333,7 +4353,10 @@ def _split_display(
         for at in range(found.start() + 1, found.end())
     }
     if _is_latin_subtitle(text):
-        latin_limit = SUBTITLE_MAX_LATIN if limit is None else limit
+        if limit is not None:
+            latin_limit = limit
+        elif latin_limit is None:
+            latin_limit = SUBTITLE_MAX_LATIN
         return _split_latin_display(text, latin_limit, held)
 
     cjk_limit = SUBTITLE_MAX_VISIBLE if limit is None else limit
@@ -4426,6 +4449,7 @@ def _line_kind(text: str, screenplay: str) -> str:
 def _display_cues(
     cues: Sequence[tuple[float, float, str, tuple[str, ...]]],
     screenplay: str = "",
+    latin_limit: Optional[int] = None,
 ) -> list[DisplayCue]:
     """Turn placed lines into what is burned: display text, split, coloured by speaker.
 
@@ -4438,7 +4462,7 @@ def _display_cues(
         kind = _line_kind(text, screenplay)
         # Highlights are matched in their burned form: 「十万，现金」 shows as 「十万　现金」.
         burned = tuple(_display_line(word) for word in words)
-        pieces = _split_display(_display_line(text), keep=burned)
+        pieces = _split_display(_display_line(text), keep=burned, latin_limit=latin_limit)
         # A line that is all punctuation ("……") has nothing left to show.
         pieces = [piece for piece in pieces if _visible(piece)]
         lost = [word for word in burned if not word or not any(word in p for p in pieces)]
@@ -4621,7 +4645,9 @@ def _ass_line(cue: DisplayCue) -> str:
     return _ass_text(cue.text)
 
 
-def _build_ass(cues: Sequence[DisplayCue], width: int, height: int) -> str:
+def _build_ass(
+    cues: Sequence[DisplayCue], width: int, height: int, font: str = SUBTITLE_FONT
+) -> str:
     """Author the ASS directly so the type size is stated in frame pixels.
 
     Letting ffmpeg convert the SRT hands libass a 384-high canvas, and every
@@ -4651,7 +4677,7 @@ def _build_ass(cues: Sequence[DisplayCue], width: int, height: int) -> str:
         "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, "
         "ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
         "MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: 正片,{SUBTITLE_FONT},{font_size},&H00FFFFFF,&H00FFFFFF,"
+        f"Style: 正片,{font},{font_size},&H00FFFFFF,&H00FFFFFF,"
         f"&H00120D0B,&H80000000,-1,0,0,0,100,100,0,0,1,{outline},1,2,"
         f"{margin_h},{margin_h},{margin_v},1\n"
         "\n[Events]\n"
@@ -4666,7 +4692,7 @@ def _build_ass(cues: Sequence[DisplayCue], width: int, height: int) -> str:
 
 
 def _build_screen_text_ass(
-    layers: Sequence[dict[str, Any]], width: int, height: int
+    layers: Sequence[dict[str, Any]], width: int, height: int, font: str = SUBTITLE_FONT
 ) -> str:
     """Author a top-centered opaque-box ASS track for plain ``字卡`` overlays.
 
@@ -4692,7 +4718,7 @@ def _build_screen_text_ass(
         "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, "
         "ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
         "MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: 字卡,{SUBTITLE_FONT},{main_size},&H00FCFAF7,&H00FCFAF7,"
+        f"Style: 字卡,{font},{main_size},&H00FCFAF7,&H00FCFAF7,"
         f"&H471A100C,&H80000000,-1,0,0,0,100,100,0,0,3,{padding},0,8,"
         f"{margin_h},{margin_h},{margin_v},1\n"
         "\n[Events]\n"
@@ -5204,6 +5230,23 @@ def _positive_int(raw: str) -> int:
     return value
 
 
+def _subtitle_font(raw: str) -> str:
+    # The name goes into a comma-separated ASS Style line: a comma, brace or
+    # line break would shift every field after it, so those are refused.
+    name = raw.strip()
+    if not name or re.search(r"[,{}\r\n]", name):
+        raise argparse.ArgumentTypeError(f"字体名不能为空，也不能含逗号、花括号或换行: {raw!r}")
+    return name
+
+
+def _subtitle_line_chars(raw: str) -> int:
+    value = _positive_int(raw)
+    low, high = SUBTITLE_LINE_CHARS_RANGE
+    if not low <= value <= high:
+        raise argparse.ArgumentTypeError(f"必须在 {low} 到 {high} 之间: {raw!r}")
+    return value
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="短剧剪辑：核对剪辑单、渲染成片、测量成片")
     parser.add_argument("command", choices=("check", "render", "verify"))
@@ -5224,6 +5267,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument(
         "--subtitles", choices=SUBTITLE_RENDERERS, default="ffmpeg",
         help="字幕渲染方式：ffmpeg（默认，无外部依赖）或 remotion（需先安装，排版更好）",
+    )
+    parser.add_argument(
+        "--subtitle-font", type=_subtitle_font, default=SUBTITLE_FONT,
+        help=(
+            f"ffmpeg 字幕与字卡的字体名（默认 {SUBTITLE_FONT}）；"
+            "如 Tagalog 等拉丁字母台词可用 Montserrat ExtraBold。本机没有该字体时 libass 自动换用相近字体"
+        ),
+    )
+    parser.add_argument(
+        "--subtitle-line-chars", type=_subtitle_line_chars, default=None,
+        help=(
+            f"拉丁字母字幕每行最多字符数（默认 {SUBTITLE_MAX_LATIN}，"
+            f"{SUBTITLE_LINE_CHARS_RANGE[0]}–{SUBTITLE_LINE_CHARS_RANGE[1]}）；中文字幕不受影响"
+        ),
     )
     parser.add_argument(
         "--screen-text-mode", choices=SCREEN_TEXT_MODES, default="auto",
@@ -5311,6 +5368,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 remotion_workspace=arguments.remotion_workspace,
                 remotion_concurrency=arguments.remotion_concurrency,
                 overlay_renderer=arguments.overlay_renderer,
+                subtitle_font=arguments.subtitle_font,
+                subtitle_line_chars=arguments.subtitle_line_chars,
             )
             combined_notices = [*notices, *result.get("提醒", ())]
             if combined_notices:

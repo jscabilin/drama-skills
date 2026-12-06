@@ -19,6 +19,7 @@
 - `short-drama-write`：对白写法新增 §6.3 他加禄语与 Taglish 台词，从场景直接写，字幕照抄口语不加英文翻译。
 - `short-drama-edit`：他加禄语字幕照抄、拼写与竖屏每行约 28–32 字符的建议。
 - `short-drama-review`：成片审查新增投 Facebook 时的四项提醒（同一语言、AI 标签、开场与动态、诱导互动），只记提醒不判返修。
+- `short-drama-edit`：`render` 新增 `--subtitle-font` 与 `--subtitle-line-chars`，可为 ffmpeg 字幕与字卡指定字体、为拉丁字母字幕指定每行最多字符数（12–60）；不传时行为不变。
 
 ## [0.14.0] - 2026-12-01
 
